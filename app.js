@@ -1,33 +1,33 @@
 const $ = (id) => document.getElementById(id);
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8002" : "https://pyxelplot-backend.onrender.com";
 const embed = new URLSearchParams(location.search).has("embed");
-const cards = (list) => `<div class="grid">${list.map(([h, p]) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>`;
-const faq = (list) => list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
-const head = (tag, h, p) => `<div><span class="tag">${tag}</span><h1>${h}</h1><p>${p}</p></div>`;
-const open = `<a class="btn go" href="/map-genre/">Open Map Genre</a>`;
-const plan = `<svg viewBox="0 0 400 420" role="img" aria-label="Sample floor plan"><rect x="20" y="20" width="220" height="180"/><rect x="240" y="20" width="140" height="180"/><rect x="20" y="200" width="220" height="200"/><rect x="240" y="200" width="140" height="80"/>
-<path pathLength="1" d="M20 20H380V400H20Z"/><path pathLength="1" d="M240 20V400M20 200H380M240 280H380M265 300H360M265 320H360M265 340H360M265 360H360M265 380H360"/>
-<text x="130" y="115">Living room</text><text x="310" y="115">Kitchen</text><text x="130" y="305">Bedroom</text><text x="310" y="245">Bath</text><text x="310" y="296">Stairs</text></svg>`;
+const list = (items) => `<div class="points">${items.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>`;
+const steps = (items) => `<ol class="points">${items.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join("")}</ol>`;
+const faq = (items) => items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+const head = (h, p) => `<h1>${h}</h1><p>${p}</p>`;
+const SAMPLES = [["compact", "1 bedroom", "7.5 × 10 m plot"], ["family", "2 bedrooms", "9 × 12 m plot"],
+  ["large", "3 bedrooms", "12 × 15 m plot"], ["duplex", "Two floors", "9 × 15 m plot"]];
+const planFor = (key, name) => PLANS[key].replace('role="img"', `role="img" aria-label="Sample floor plan: ${name}"`);
 
 const PAGES = {
-  overview: ["Overview", () => `<div class="hero">${head("FLOOR PLAN GENERATOR", "Your plot, drawn into <em>a home.</em>", "Give the plot size, climate and the rooms you want on each floor. Pyxelplot proposes layouts with walls, stairs and columns placed.")}${plan}</div>
-    <div>${open} <a class="btn" href="#manual">Read the manual</a></div>
-    <h2>What it handles</h2>${cards([["Floor by floor", "A shop below and a home above, or any other mix."], ["Climate-aware walls", "Thick outer walls, thinner inner walls."], ["Balanced rooms", "Room sizes follow the bedroom size."], ["Stairs and columns", "Stair steps follow floor height, and columns avoid the middle of small rooms."]])}`],
-  idea: ["Idea", () => head("WHY IT EXISTS", "See the house <em>before</em> the drawing board.", "Most families begin with a plot and a list of wishes, not a drawing. Pyxelplot turns that list into layouts you can compare, so the talk with an architect starts from something visible.")
-    + cards([["The problem", "Rooms sketched by hand often end up too big, too small or without a sensible place for stairs."], ["The approach", "Apply proportion, wall and structure rules automatically, then show several options."], ["The aim", "A tool simple enough for anyone to use."]])],
-  how: ["How it works", () => head("THE ENGINE", "From numbers to <em>layouts.</em>", "Four stages run each time you press Generate.")
-    + cards([["1. Read", "Plot, setbacks, facing, weather and rooms per floor."], ["2. Arrange", "Rooms, stairs and corridors are tried in several patterns."], ["3. Check", "Columns, doors, windows and room proportions are reviewed."], ["4. Rank", "Each layout gets a score, and the best ones are shown."]])],
-  rooms: ["Room guide", () => head("TRY IT", "How big can each room <em>be?</em>", "Move the slider to set a bedroom size.")
-    + `<div class="card"><input type="range" id="bed" min="9" max="25" value="12" aria-label="Bedroom area"><h3 id="bedOut"></h3><div id="ratios"></div></div>
-    <h2>Wall thickness by weather</h2>${cards([["Hot, rainy", "Outer 30 cm, inner 11.5 cm"], ["Humid", "Outer 23 cm, inner 11.5 cm"], ["Cold", "Outer 35 cm, inner 15 cm"]])}`],
-  manual: ["User manual", () => head("STEP BY STEP", "Make your first <em>plan.</em>", "It takes four steps.")
-    + cards([["1. Plot", "Enter width, length, facing and weather."], ["2. Floors", "Choose the number of floors, then fill in each one."], ["3. Generate", "Compare the options and pick one."], ["4. Download", "Open the full plan. Downloading the PNG asks you to sign in."]])
-    + `<h2>Questions</h2>` + faq([["Why is a room smaller than I expected?", "It is kept in proportion to the bedrooms on that floor."], ["How do I get a store room?", "Enter the number of store rooms for that floor."], ["The code did not arrive.", "Check spam, wait a minute and try again."], ["The first Generate is slow.", "The server may be waking up. Try again after a minute."]])],
-  about: ["About us", () => head("THE TEAM", "Built by <em>two</em> people.", "Pyxelplot is developed in the open on GitHub.")
-    + cards([["Mudit Gupta", `<a class="btn" href="https://github.com/MuditGupta25">GitHub</a>`], ["Bhavya Diwakar", `<a class="btn" href="https://github.com/diwakarbhavya1259">GitHub</a>`]])],
-  info: ["Info", () => head("GOOD TO KNOW", "What it can and <em>cannot</em> do.", "Please read this before building anything.")
-    + cards([["It can", "Suggest concept layouts and export them as a picture or data."], ["It cannot", "Replace an architect, a structural engineer or local building rules."], ["Your account", "Passwords are stored hashed. A one-time code confirms each sign-in."]])],
+  overview: ["Home", () => `<div class="hero"><div>${head("Floor plans from your plot size.", "Enter your plot and the rooms you want on each floor. Pyxelplot draws layouts with walls, doors, stairs and pillars placed.")}
+      <a class="btn go big" href="/map-genre/">Start your plan</a> <a class="btn big" href="#how">See how it works</a></div>
+      <figure class="sheet">${planFor("large", "3 bedrooms")}<figcaption>3 bedrooms on a 12 × 15 m plot, drawn by Pyxelplot</figcaption></figure></div>
+    <h2>Start from a sample plot</h2>
+    <div class="samples">${SAMPLES.map(([key, name, size]) => `<a class="sample" href="/map-genre/?template=${key}">${planFor(key, name)}<h3>${name}</h3><span>${size}</span></a>`).join("")}</div>
+    <h2>What you get</h2>${list([["Up to five designs", "Compare layouts for the same plot and pick the one you like."], ["Every floor", "A different set of rooms on each floor, with stairs between them."], ["A plan to keep", "Download any floor as a PNG picture."]])}`],
+  how: ["How it works", () => head("From numbers to layouts.", "Four steps run each time you generate a plan.")
+    + `<h2>The steps</h2>` + steps([["Read", "Your plot, setbacks, facing, weather and the rooms on each floor."], ["Arrange", "Rooms, stairs and corridors are tried in several patterns."], ["Check", "Pillars, doors, windows and room proportions are reviewed."], ["Rank", "Each layout gets a score, and the best ones are shown."]])
+    + `<h2>How big can each room be?</h2><div class="panel"><input type="range" id="bed" min="9" max="25" value="12" aria-label="Bedroom area"><h3 id="bedOut"></h3><div id="ratios"></div></div>
+    <h2>Wall thickness by weather</h2>${list([["Hot or rainy", "Outer walls 30 cm, inner 11.5 cm"], ["Humid", "Outer walls 23 cm, inner 11.5 cm"], ["Cold", "Outer walls 35 cm, inner 15 cm"]])}`],
+  help: ["Help", () => head("Make your first plan.", "It takes a few minutes.")
+    + `<h2>Four steps</h2>` + steps([["Plot", "Enter width, length, facing and weather, or pick a sample."], ["Rooms", "Choose the number of floors, then the rooms on each."], ["Generate", "Compare the designs and pick one."], ["Download", "Save a floor as a PNG. You sign in first, with a code sent by e-mail."]])
+    + `<h2>Questions</h2>` + faq([["Why is a room smaller than I expected?", "It is kept in proportion to the bedrooms on that floor."], ["How do I get a store room?", "Enter the number of store rooms for that floor."], ["The code did not arrive.", "Check spam, wait a minute and try again."], ["The first plan is slow.", "The server may be waking up. Try again after a minute."],
+      ["Can I build from this plan?", "No. It is a concept layout. An architect and a structural engineer must check it against your local building rules."], ["What happens to my password?", "It is stored hashed, never as plain text."]])],
+  about: ["About us", () => head("Built by two people.", "Pyxelplot is developed in the open on GitHub.")
+    + `<h2>The team</h2><div class="points">${[["Mudit Gupta", "MuditGupta25"], ["Bhavya Diwakar", "diwakarbhavya1259"]].map(([n, u]) => `<div><h3>${n}</h3><a class="btn" href="https://github.com/${u}">GitHub</a></div>`).join("")}</div>`],
 };
+const OLD_LINKS = { idea: "overview", rooms: "how", manual: "help", info: "help" };
 
 function ratios() {
   const bed = +$("bed").value;
@@ -36,13 +36,22 @@ function ratios() {
     .map(([n, lo, hi]) => `<p>${n}: ${lo ? (bed * lo).toFixed(1) + " to " : "up to "}${(bed * hi).toFixed(1)} m²</p><div class="bar" style="width:${(bed * hi) / 62.5 * 100}%"></div>`).join("");
 }
 function route() {
-  const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
+  const hash = location.hash.slice(1);
+  const key = PAGES[hash] ? hash : OLD_LINKS[hash] || "overview";
   $("page").innerHTML = PAGES[key][1]();
-  $("crumb").textContent = `Pyxelplot › ${PAGES[key][0]}`;
   $("side").innerHTML = Object.entries(PAGES).map(([k, [t]]) => `<a href="#${k}" class="${k === key ? "on" : ""}">${t}</a>`).join("");
-  if (key === "rooms") { $("bed").oninput = ratios; ratios(); }
+  if (key === "how") { $("bed").oninput = ratios; ratios(); }
   scrollTo(0, 0);
 }
+
+const themeLabel = () => { $("theme").textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; };
+$("theme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("pyxelplot:theme", next); } catch {}
+  themeLabel();
+};
+themeLabel();
 
 let mode = "signin", step = 1, user = null;
 async function call(path, body) {
@@ -60,10 +69,11 @@ function show(m, s = 1) {
   $("send").textContent = s === 2 ? "Verify code" : "Send code";
   $("swap").textContent = m === "signup" ? "I have an account" : "Create account";
   $("msg").textContent = "";
+  if (s === 1) $("code").value = "";
   if (!$("box").open) $("box").showModal();
 }
 function nav() {
-  $("nav").innerHTML = (user ? `<button id="out">Sign out</button>` : `<button id="in">Sign in</button><button id="up">Sign up</button>`) + open;
+  $("nav").innerHTML = (user ? `<button id="out">Sign out</button>` : `<button id="in">Sign in</button><button id="up">Sign up</button>`);
   if (user) $("out").onclick = async () => { await call("/auth/logout", {}).catch(() => {}); localStorage.removeItem("pp_token"); user = null; nav(); };
   else { $("in").onclick = () => show("signin"); $("up").onclick = () => show("signup"); }
 }
