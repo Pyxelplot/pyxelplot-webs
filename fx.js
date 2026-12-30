@@ -37,3 +37,67 @@
   addEventListener("hashchange", attach);
   attach();
 })();
+
+// Page and scroll animations, plus the scroll bar on the right.
+(() => {
+  if (new URLSearchParams(location.search).has("embed")) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const page = document.getElementById("page");
+  document.body.insertAdjacentHTML("beforeend", '<div class="rail"><i></i><b></b><output></output></div>');
+  const rail = document.querySelector(".rail");
+  const [fill, knob, percent] = ["i", "b", "output"].map((t) => rail.querySelector(t));
+  let seen, marks = [];
+
+  const room = () => document.documentElement.scrollHeight - innerHeight;
+  function update() {
+    const max = room(), done = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    rail.classList.toggle("none", max < 80);
+    fill.style.transform = `scaleY(${done})`;
+    knob.style.top = `${done * 100}%`;
+    percent.textContent = `${Math.round(done * 100)}%`;
+    marks.forEach((m) => m.dot.classList.toggle("done", done >= m.at - 0.01));
+  }
+  // One dot for each heading on the page.
+  function place() {
+    const max = room();
+    marks.forEach((m) => {
+      const y = m.head.getBoundingClientRect().top + scrollY - 100;
+      m.at = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      m.dot.style.top = `${m.at * 100}%`;
+    });
+    update();
+  }
+
+  function setup() {
+    seen?.disconnect();
+    marks.forEach((m) => m.dot.remove());
+    marks = [...page.querySelectorAll("h1, h2")].map((head) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.innerHTML = "<span></span>";
+      dot.firstChild.textContent = head.tagName === "H1" ? "Top" : head.textContent;
+      dot.onclick = () => scrollTo({ top: head.tagName === "H1" ? 0 : head.getBoundingClientRect().top + scrollY - 100, behavior: calm.matches ? "auto" : "smooth" });
+      rail.append(dot);
+      return { head, dot, at: 0 };
+    });
+    if (!calm.matches) {
+      page.classList.remove("enter"); page.getBoundingClientRect(); page.classList.add("enter");
+      seen = new IntersectionObserver((items) => items.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        seen.unobserve(target);
+        target.classList.add("in");
+        setTimeout(() => target.classList.remove("rv", "in"), 1300);
+      }), { threshold: 0.12 });
+      page.querySelectorAll(".stage, section h2, #page > h2, .points > *, details, .panel, .closing, .fb").forEach((el) => {
+        el.classList.add("rv");
+        el.style.setProperty("--d", `${([...el.parentNode.children].indexOf(el) % 4) * 120}ms`);
+        seen.observe(el);
+      });
+    }
+    place();
+  }
+
+  addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(place).observe(document.body);
+  addEventListener("hashchange", setup);
+  setup();
+})();
