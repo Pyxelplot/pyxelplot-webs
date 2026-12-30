@@ -10,12 +10,19 @@ const SAMPLES = [["compact", "1 bedroom", "7.5 × 10 m plot"], ["family", "2 bed
 const planFor = (key, name) => PLANS[key].replace('role="img"', `role="img" aria-label="Sample floor plan: ${name}"`);
 
 const PAGES = {
-  overview: ["Home", () => `<div class="hero"><div>${head("Floor plans from your plot size.", "Enter your plot and the rooms you want on each floor. Pyxelplot draws layouts with walls, doors, stairs and pillars placed.")}
-      <a class="btn go big" href="/map-genre/">Start your plan</a> <a class="btn big" href="#how">See how it works</a></div>
+  overview: ["Home", () => `<div class="hero"><div><p class="eyebrow">Concept floor plans from your plot</p>
+      <h1>Start with the plot.<br><em>See the home.</em></h1>
+      <p class="lead">Enter your plot and the rooms you want on each floor. Pyxelplot draws layouts with walls, doors, stairs and pillars placed.</p>
+      <a class="btn go big" href="/map-genre/">Start your plan <span aria-hidden="true">↗</span></a> <a class="link" href="#how">See how it works</a></div>
       <figure class="sheet">${planFor("large", "3 bedrooms")}<figcaption>3 bedrooms on a 12 × 15 m plot, drawn by Pyxelplot</figcaption></figure></div>
-    <h2>Start from a sample plot</h2>
-    <div class="samples">${SAMPLES.map(([key, name, size]) => `<a class="sample" href="/map-genre/?template=${key}">${planFor(key, name)}<h3>${name}</h3><span>${size}</span></a>`).join("")}</div>
-    <h2>What you get</h2>${list([["Up to five designs", "Compare layouts for the same plot and pick the one you like."], ["Every floor", "A different set of rooms on each floor, with stairs between them."], ["A plan to keep", "Download any floor as a PNG picture."]])}`],
+    <ul class="facts"><li>Up to five designs</li><li>A plan for every floor</li><li>Optional Vastu placement</li><li>PNG download</li></ul>
+    <section><p class="eyebrow">Starting points</p><h2>Pick a plot close to <em>yours</em></h2>
+    <div class="samples">${SAMPLES.map(([key, name, size], i) => `<a class="sample" href="/map-genre/?template=${key}"><span class="num">0${i + 1}</span>${planFor(key, name)}<h3>${name}</h3><span>${size}</span><span class="arrow" aria-hidden="true">↗</span></a>`).join("")}</div></section>
+    <section><p class="eyebrow">How it goes</p><h2>Three quiet steps to a <em>first drawing</em></h2>
+    ${steps([["Describe your plot", "Width, length, road side and weather, then the rooms on each floor."], ["Compare the designs", "Look at each layout and check the room sizes."], ["Keep a copy", "Download any floor as a PNG. You sign in first, with a code sent by e-mail."]])}</section>
+    <section class="split"><div><p class="eyebrow">Good to know</p><h2>Questions, <em>answered</em></h2></div>
+    <div>${faq([["What does the drawing show?", "Rooms with sizes, walls, doors, windows, stairs and pillar positions."], ["Can I ask for Vastu placement?", "Yes. It asks for the kitchen in the south-east and the main bedroom in the south-west where the plot allows."], ["Can I build from this plan?", "No. It is a concept layout. An architect and a structural engineer must check it against your local building rules."]])}</div></section>
+    <section class="closing"><h2>Your plot is <em>enough to begin.</em></h2><a class="btn go big" href="/map-genre/">Start your plan <span aria-hidden="true">↗</span></a></section>`],
   how: ["How it works", () => head("From numbers to layouts.", "Four steps run each time you generate a plan.")
     + `<h2>The steps</h2>` + steps([["Read", "Your plot, setbacks, facing, weather and the rooms on each floor."], ["Arrange", "Rooms, stairs and corridors are tried in several patterns."], ["Check", "Pillars, doors, windows and room proportions are reviewed."], ["Rank", "Each layout gets a score, and the best ones are shown."]])
     + `<h2>How big can each room be?</h2><div class="panel"><input type="range" id="bed" min="9" max="25" value="12" aria-label="Bedroom area"><h3 id="bedOut"></h3><div id="ratios"></div></div>

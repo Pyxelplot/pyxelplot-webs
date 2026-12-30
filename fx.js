@@ -2,7 +2,6 @@
 (() => {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const HERO = [["large", "3 bedrooms", "3 bedrooms on a 12 × 15 m plot"], ["compact", "1 bedroom", "1 bedroom on a 7.5 × 10 m plot"],
     ["family", "2 bedrooms", "2 bedrooms on a 9 × 12 m plot"], ["duplex", "Two floors", "Ground floor of a two-floor home on 9 × 15 m"]];
   let timer, seen;
@@ -18,8 +17,6 @@
   function hero() {
     const sheet = document.querySelector(".hero .sheet");
     if (!sheet) return;
-    const title = document.querySelector(".hero h1");
-    title.innerHTML = title.textContent.replace("plot size", '<em>plot size</em>');
     const caption = sheet.querySelector("figcaption");
     sheet.insertAdjacentHTML("beforeend", `<div class="picks" role="group" aria-label="Sample shown">${HERO.map(([, label], i) =>
       `<button type="button" aria-pressed="${!i}">${label}</button>`).join("")}</div>`);
@@ -35,11 +32,7 @@
     };
     picks.forEach((b, i) => (b.onclick = () => { auto = false; show(i); }));
     sheet.onpointerenter = () => (over = true);
-    sheet.onpointerleave = () => { over = false; sheet.style.transform = ""; };
-    if (mouse && !calm.matches) sheet.onpointermove = (e) => {
-      const b = sheet.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
-      sheet.style.transform = `perspective(900px) rotateX(${-y * 4}deg) rotateY(${x * 5}deg)`;
-    };
+    sheet.onpointerleave = () => (over = false);
     timer = setInterval(() => { if (auto && !over && !document.hidden && !sheet.contains(document.activeElement)) show((at + 1) % HERO.length); }, 6500);
     draw(sheet.querySelector("svg.plan"));
   }
@@ -55,7 +48,7 @@
       // Drop the classes afterwards so hover effects are quick again.
       setTimeout(() => target.classList.remove("rv", "in"), 1200);
     }), { threshold: 0.15 });
-    document.querySelectorAll("#page > h2, .sample, .points > *, .panel, details").forEach((el) => {
+    document.querySelectorAll("#page > h2, section h2, .facts, .sample, .points > *, .panel, details").forEach((el) => {
       el.classList.add("rv");
       el.style.setProperty("--d", `${([...el.parentNode.children].indexOf(el) % 4) * 90}ms`);
       seen.observe(el);
@@ -67,18 +60,6 @@
     hero(); reveal();
     document.querySelectorAll(".sample").forEach((card) => (card.onpointerenter = () => draw(card.querySelector("svg.plan"))));
   }
-
-  // A soft light follows the pointer over cards and the page background.
-  if (mouse) addEventListener("pointermove", (e) => {
-    const card = e.target.closest?.(".sample, .points > *");
-    if (card) {
-      const b = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - b.left}px`);
-      card.style.setProperty("--my", `${e.clientY - b.top}px`);
-    }
-    root.style.setProperty("--px", `${e.clientX}px`);
-    root.style.setProperty("--py", `${e.clientY}px`);
-  }, { passive: true });
 
   // The new theme spreads out in a circle from the button.
   const button = document.getElementById("theme"), toggle = button.onclick;
